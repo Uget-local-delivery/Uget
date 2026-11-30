@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <title>Uget Marshaghai</title>
+  <meta name="theme-color" content="#167344">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Uget Marshaghai">
+  <link rel="icon" type="image/png" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #ffffff; }
+    iframe { position: fixed; inset: 0; width: 100%; height: 100dvh; border: 0; display: block; }
+  </style>
+</head>
+<body>
+  <iframe id="ugetFrame" src="https://script.google.com/macros/s/AKfycbxQ83Chm2WN_CYmhgVB5DEs_NjUbeYux3PB-9cDi9siQkG9fxL5vZfjSzNDREKn6SM/exec" allow="geolocation; clipboard-write"></iframe>
+  <script>
+    (function() {
+      const qs = window.location.search;
+      if (qs) {
+        const frame = document.getElementById("ugetFrame");
+        frame.src = frame.src + (frame.src.indexOf("?") === -1 ? "?" : "&") + qs.slice(1);
+      }
+    })();
+  </script>
+</body>
+</html>
