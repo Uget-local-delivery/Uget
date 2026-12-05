@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-  <title>Uget Marshaghai</title>
+  <title>Uget</title>
   <meta name="theme-color" content="#167344">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Uget Marshaghai">
+  <meta name="apple-mobile-web-app-title" content="Uget">
   <link rel="preconnect" href="https://script.google.com" crossorigin>
   <link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
   <link rel="icon" type="image/png" href="apple-touch-icon.png">
@@ -56,21 +56,50 @@
 </head>
 <body>
   <div id="splash">
-    <img src="apple-touch-icon.png" alt="Uget Marshaghai">
-    <p>Loading Uget Marshaghai...</p>
+    <img src="apple-touch-icon.png" alt="Uget">
+    <p>Loading Uget...</p>
   </div>
   <iframe id="ugetFrame" allow="geolocation; clipboard-write"></iframe>
   <script>
     (function() {
-      const baseSrc = "https://script.google.com/macros/s/AKfycbxQ83Chm2WN_CYmhgVB5DEs_NjUbeYux3PB-9cDi9siQkG9fxL5vZfjSzNDREKn6SM/exec";
-      const qs = window.location.search;
-      const finalSrc = qs ? baseSrc + (baseSrc.indexOf("?") === -1 ? "?" : "&") + qs.slice(1) : baseSrc;
-      const frame = document.getElementById("ugetFrame");
-      const splash = document.getElementById("splash");
+      var STORAGE_KEY = "uget_parent_customer_v1";
+      var baseSrc = "https://script.google.com/macros/s/AKfycbxQ83Chm2WN_CYmhgVB5DEs_NjUbeYux3PB-9cDi9siQkG9fxL5vZfjSzNDREKn6SM/exec";
+      var qs = window.location.search;
+      var finalSrc = qs ? baseSrc + (baseSrc.indexOf("?") === -1 ? "?" : "&") + qs.slice(1) : baseSrc;
+      var frame = document.getElementById("ugetFrame");
+      var splash = document.getElementById("splash");
+
+      var saved = "";
+      try { saved = localStorage.getItem(STORAGE_KEY) || ""; } catch (e) {}
+      if (saved && finalSrc.indexOf("#cust=") === -1) {
+        finalSrc = finalSrc.split("#")[0] + "#cust=" + encodeURIComponent(saved);
+      }
+
+      function sendSavedToIframe() {
+        if (!frame || !frame.contentWindow) return;
+        var latest = "";
+        try { latest = localStorage.getItem(STORAGE_KEY) || ""; } catch (e) {}
+        if (latest) {
+          frame.contentWindow.postMessage({ type: "UGET_RESTORE_CUSTOMER", payload: latest }, "*");
+        }
+      }
 
       frame.addEventListener("load", function() {
         frame.classList.add("ready");
         splash.classList.add("hide");
+        sendSavedToIframe();
+        setTimeout(sendSavedToIframe, 600);
+      });
+
+      window.addEventListener("message", function(ev) {
+        if (!ev || !ev.data || ev.data.type !== "UGET_SYNC_CUSTOMER") return;
+        try {
+          if (ev.data.payload) {
+            localStorage.setItem(STORAGE_KEY, ev.data.payload);
+          } else {
+            localStorage.removeItem(STORAGE_KEY);
+          }
+        } catch (e) {}
       });
 
       frame.src = finalSrc;
