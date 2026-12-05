@@ -60,54 +60,42 @@
     <p>Loading Uget...</p>
   </div>
   <iframe id="ugetFrame" allow="geolocation; clipboard-write"></iframe>
-  <script>
-    (function() {
-      var STORAGE_KEY = "uget_parent_customer_v1";
-      var baseSrc = "https://script.google.com/macros/s/AKfycbxQ83Chm2WN_CYmhgVB5DEs_NjUbeYux3PB-9cDi9siQkG9fxL5vZfjSzNDREKn6SM/exec";
-      var qs = window.location.search;
-      var finalSrc = qs ? baseSrc + (baseSrc.indexOf("?") === -1 ? "?" : "&") + qs.slice(1) : baseSrc;
-      var frame = document.getElementById("ugetFrame");
-      var splash = document.getElementById("splash");
+<script>
+  (function() {
+    var STORAGE_KEY = "uget_parent_customer_v1";
+    var baseSrc = "https://script.google.com/macros/s/AKfycbxQ83Chm2WN_CYmhgVB5DEs_NjUbeYux3PB-9cDi9siQkG9fxL5vZfjSzNDREKn6SM/exec";
+    var qs = window.location.search;
+    var finalSrc = qs ? baseSrc + (baseSrc.indexOf("?") === -1 ? "?" : "&") + qs.slice(1) : baseSrc;
+    var frame = document.getElementById("ugetFrame");
+    var splash = document.getElementById("splash");
 
-      var saved = "";
-      try { saved = localStorage.getItem(STORAGE_KEY) || ""; } catch (e) {}
-      if (saved && finalSrc.indexOf("#cust=") === -1) {
-        finalSrc = finalSrc.split("#")[0] + "#cust=" + encodeURIComponent(saved);
-      }
-
-      function sendSavedToIframe() {
-        if (!frame || !frame.contentWindow) return;
-        var latest = "";
-        try { latest = localStorage.getItem(STORAGE_KEY) || ""; } catch (e) {}
-        if (latest) {
-          frame.contentWindow.postMessage({ type: "UGET_RESTORE_CUSTOMER", payload: latest }, "*");
-        }
-      }
-
-      frame.addEventListener("load", function() {
-        frame.classList.add("ready");
-        splash.classList.add("hide");
-        sendSavedToIframe();
-        setTimeout(sendSavedToIframe, 600);
-      });
-
-     window.addEventListener("message", function(ev) {
-    if (!ev || !ev.data) return;
-    if (ev.data.type === "UGET_SYNC_CUSTOMER") {
-      try {
-        if (ev.data.payload) {
-          localStorage.setItem(STORAGE_KEY, ev.data.payload);
-        } else {
-          localStorage.removeItem(STORAGE_KEY);
-        }
-      } catch (e) {}
-    } else if (ev.data.type === "UGET_REQUEST_CUSTOMER") {
-      sendSavedToIframe();
+    // Attach saved iOS login as a query parameter so Google Apps Script receives it on boot
+    var saved = "";
+    try { saved = localStorage.getItem(STORAGE_KEY) || ""; } catch (e) {}
+    if (saved) {
+      finalSrc += (finalSrc.indexOf("?") === -1 ? "?" : "&") + "cust=" + encodeURIComponent(saved);
     }
-  });
 
-      frame.src = finalSrc;
-    })();
-  </script>
+    frame.addEventListener("load", function() {
+      frame.classList.add("ready");
+      splash.classList.add("hide");
+    });
+
+    window.addEventListener("message", function(ev) {
+      if (!ev || !ev.data) return;
+      if (ev.data.type === "UGET_SYNC_CUSTOMER") {
+        try {
+          if (ev.data.payload) {
+            localStorage.setItem(STORAGE_KEY, ev.data.payload);
+          } else {
+            localStorage.removeItem(STORAGE_KEY);
+          }
+        } catch (e) {}
+      }
+    });
+
+    frame.src = finalSrc;
+  })();
+</script>
 </body>
 </html>
