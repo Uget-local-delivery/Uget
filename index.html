@@ -91,16 +91,20 @@
         setTimeout(sendSavedToIframe, 600);
       });
 
-      window.addEventListener("message", function(ev) {
-        if (!ev || !ev.data || ev.data.type !== "UGET_SYNC_CUSTOMER") return;
-        try {
-          if (ev.data.payload) {
-            localStorage.setItem(STORAGE_KEY, ev.data.payload);
-          } else {
-            localStorage.removeItem(STORAGE_KEY);
-          }
-        } catch (e) {}
-      });
+     window.addEventListener("message", function(ev) {
+    if (!ev || !ev.data) return;
+    if (ev.data.type === "UGET_SYNC_CUSTOMER") {
+      try {
+        if (ev.data.payload) {
+          localStorage.setItem(STORAGE_KEY, ev.data.payload);
+        } else {
+          localStorage.removeItem(STORAGE_KEY);
+        }
+      } catch (e) {}
+    } else if (ev.data.type === "UGET_REQUEST_CUSTOMER") {
+      sendSavedToIframe();
+    }
+  });
 
       frame.src = finalSrc;
     })();
